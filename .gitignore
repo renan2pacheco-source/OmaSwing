@@ -1,0 +1,8 @@
+scripts/__pycache__/
+**/__pycache__/
+*.pyc
+backend/target/
+
+# Agent instruction files are kept out of the published plugin tree.
+AGENTS.md
+CLAUDE.md
