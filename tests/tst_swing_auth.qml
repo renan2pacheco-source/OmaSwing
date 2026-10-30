@@ -6,10 +6,35 @@ TestCase {
   id: testCase
   name: "SwingAuth"
   property var requests: []
+  property var saved: []
 
   Component { id: authComponent; Plugin.SwingAuth {} }
 
-  function init() { requests = [] }
+  function init() { requests = []; saved = [] }
+  function store() {
+    return { save: function(url, token) { saved.push([url, token]) },
+      clear: function(url) { saved.push([url, ""]) } }
+  }
+  function test_successPersistsAndLogoutClearsSession() {
+    var auth = createTemporaryObject(authComponent, testCase)
+    auth.sessionStore = store()
+    auth.xhrFactory = request
+    auth.login("user", "password")
+    requests[0].complete("saved-token")
+    compare(saved[0][0], "http://hp:1970")
+    compare(saved[0][1], "saved-token")
+    auth.logout()
+    compare(saved[1][1], "")
+  }
+  function test_restoreRejectsOutdatedResponses() {
+    var auth = createTemporaryObject(authComponent, testCase)
+    var generation = auth.loginGeneration
+    auth.logout()
+    auth.restoreSession("old-token", generation, "http://hp:1970")
+    compare(auth.accessToken, "")
+    auth.restoreSession("new-token", auth.loginGeneration, "http://hp:1970")
+    compare(auth.accessToken, "new-token")
+  }
   function test_defaultServerIsHp() {
     var auth = createTemporaryObject(authComponent, testCase)
     compare(auth.serverUrl, "http://hp:1970")

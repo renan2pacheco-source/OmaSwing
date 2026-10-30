@@ -13,11 +13,23 @@ Item {
   property string error: ""
   property int loginGeneration: 0
   property var xhrFactory: function() { return new XMLHttpRequest() }
+  property var sessionStore: null
 
   // A token belongs to the server that issued it; never forward it to a new URL.
-  onServerUrlChanged: logout()
+  onServerUrlChanged: {
+    loginGeneration++
+    loginBusy = false
+    accessToken = ""
+    error = ""
+  }
 
   signal loginSucceeded()
+
+  function restoreSession(token, generation, url) {
+    if (generation !== loginGeneration || url !== serverUrl || !token || accessToken) return
+    accessToken = String(token)
+    loginSucceeded()
+  }
 
   function login(username, password) {
     var generation = ++loginGeneration
@@ -58,6 +70,7 @@ Item {
         return
       }
       root.accessToken = String(token)
+      if (root.sessionStore) root.sessionStore.save(root.serverUrl, root.accessToken)
       root.loginSucceeded()
     }
     request.ontimeout = function() {
@@ -80,6 +93,7 @@ Item {
 
   function logout() {
     loginGeneration++
+    if (sessionStore) sessionStore.clear(serverUrl)
     loginBusy = false
     accessToken = ""
     error = ""

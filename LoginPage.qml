@@ -100,7 +100,7 @@ Item {
           Text {
             width: parent.width
             text: (page.swingAuth ? page.swingAuth.error : "") || (page.swingAuth && page.swingAuth.accessToken
-              ? "Sessão ativa nesta execução; senha não foi salva."
+              ? "Sessão conectada; senha não foi salva."
               : "A senha é enviada diretamente ao servidor e não fica armazenada.")
             color: page.swingAuth && page.swingAuth.error ? Color.urgent : page.panel.muted
             font.family: page.panel.fontFamily

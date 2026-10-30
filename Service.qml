@@ -5273,8 +5273,10 @@ Item {
   }
 
   SwingHttp { id: swingHttp; pluginDir: root.pluginDir }
+  SwingSessionStore { id: swingSessionStore; auth: swingAuthManager }
   SwingAuth {
     id: swingAuthManager
+    sessionStore: swingSessionStore
     xhrFactory: function() { return swingHttp.createRequest() }
   }
   SwingApi {
