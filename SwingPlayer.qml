@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Io
+import "Api.js" as Api
 
 Item {
   id: root
@@ -35,7 +36,7 @@ Item {
 
   function play(item, sourceItems) {
     if (!accessToken || !api || !api.streamUrl(item)) return false
-    var source = Array.isArray(sourceItems) ? sourceItems.slice() : []
+    var source = Api.arrayValues(sourceItems).slice()
     var selected = -1
     for (var i = 0; i < source.length; i++)
       if (source[i] && source[i].swingTrackHash === item.swingTrackHash) { selected = i; break }

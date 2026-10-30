@@ -15,7 +15,8 @@ ShellRoot {
         {type: "track", swingTrackHash: "test", swingFilepath: "/music/test.wav", name: "Test"},
         {type: "track", swingTrackHash: "test2", swingFilepath: "/music/test.wav", name: "Next"}
       ]
-      service.playItem(songs[0], songs, "")
+      var qmlSequence = {0: songs[0], 1: songs[1], length: 2}
+      service.playItem(songs[0], qmlSequence, "")
     }
   }
   Timer {
