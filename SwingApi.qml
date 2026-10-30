@@ -142,6 +142,42 @@ Item {
     } catch (e) { finish("Não foi possível registrar a reprodução.") }
   }
 
+  function topStats(kind, period, callback) {
+    if (!accessToken || ["tracks", "artists"].indexOf(kind) < 0
+        || ["week", "month", "year", "alltime"].indexOf(period) < 0) {
+      callback([], "Parâmetros de estatísticas inválidos."); return
+    }
+    var request = xhrFactory()
+    var generation = sessionGeneration
+    var finished = false
+    function finish(items, error) {
+      if (finished) return
+      finished = true
+      if (generation === root.sessionGeneration) callback(items, error)
+    }
+    request.onreadystatechange = function() {
+      if (request.readyState !== XMLHttpRequest.DONE) return
+      if (request.status !== 200) { finish([], "Não foi possível carregar as estatísticas."); return }
+      var body
+      try { body = JSON.parse(request.responseText) } catch (e) { body = null }
+      if (!body || !Array.isArray(body[kind])) { finish([], "Resposta inválida do servidor."); return }
+      var items = []
+      for (var i = 0; i < body[kind].length; i++) {
+        var item = kind === "tracks" ? root.normalizeTrack(body[kind][i]) : root.normalizeArtist(body[kind][i])
+        if (item) items.push(item)
+      }
+      finish(items, "")
+    }
+    request.onerror = function() { finish([], "Não foi possível alcançar o servidor.") }
+    request.ontimeout = function() { finish([], "A solicitação demorou demais.") }
+    try {
+      request.open("GET", serverUrl.trim().replace(/\/+$/, "") + "/logger/top-" + kind + "?duration=" + period + "&limit=20")
+      request.timeout = 15000
+      request.setRequestHeader("Authorization", "Bearer " + accessToken)
+      request.send()
+    } catch (e) { finish([], "Não foi possível carregar as estatísticas.") }
+  }
+
   function discover(callback) {
     if (!accessToken) { callback([], "Entre no Swing Music primeiro."); return }
     var request = xhrFactory()
@@ -320,6 +356,33 @@ Item {
     } catch (e) { finish(null, "Não foi possível criar a playlist.") }
   }
 
+  function removePlaylistTrack(id, hash, index, callback) {
+    if (!accessToken || !/^\d+$/.test(String(id)) || !hash || !Number.isInteger(index) || index < 0) {
+      callback("Música ou posição inválida."); return
+    }
+    var request = xhrFactory()
+    var generation = sessionGeneration
+    var finished = false
+    function finish(error) {
+      if (finished) return
+      finished = true
+      if (generation === root.sessionGeneration) callback(error)
+    }
+    request.onreadystatechange = function() {
+      if (request.readyState === XMLHttpRequest.DONE)
+        finish(request.status >= 200 && request.status < 300 ? "" : "Não foi possível remover a música.")
+    }
+    request.onerror = function() { finish("Não foi possível alcançar o servidor.") }
+    request.ontimeout = function() { finish("A solicitação demorou demais.") }
+    try {
+      request.open("POST", serverUrl.trim().replace(/\/+$/, "") + "/playlists/" + encodeURIComponent(String(id)) + "/remove-tracks")
+      request.timeout = 15000
+      request.setRequestHeader("Authorization", "Bearer " + accessToken)
+      request.setRequestHeader("Content-Type", "application/json")
+      request.send(JSON.stringify({tracks: [{trackhash: String(hash), index: index}]}))
+    } catch (e) { finish("Não foi possível remover a música.") }
+  }
+
   function addPlaylistTrack(id, hash, callback) {
     if (!accessToken || !/^\d+$/.test(String(id)) || !hash) { callback("Playlist ou música inválida."); return }
     var request = xhrFactory()
@@ -366,7 +429,7 @@ Item {
       var items = []
       for (var i = 0; i < body.tracks.length; i++) {
         var item = root.normalizeTrack(body.tracks[i])
-        if (item) items.push(item)
+        if (item) { item.playlistPosition = offset + i; items.push(item) }
       }
       finish(items, "", body.tracks.length === 50, offset + body.tracks.length)
     }

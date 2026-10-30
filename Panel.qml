@@ -346,7 +346,8 @@ Item {
     contextPlaybackUri = playbackContextUri === undefined
       ? contextSourceUri : String(playbackContextUri || "")
     contextSourceIndex = index === undefined ? -1 : Math.floor(Number(index))
-    contextPlaylist = playlistForContext(contextSourceUri)
+    contextPlaylist = swingConnected && currentTab === "playlists" && service
+      ? service.swingSelectedPlaylist : playlistForContext(contextSourceUri)
     mediaContextMenu.requestedX = Number(sceneX) || 0
     mediaContextMenu.requestedY = Number(sceneY) || 0
     mediaContextMenu.open()
@@ -2319,6 +2320,7 @@ Item {
 
   function playlistPosition(item, sourceItems) {
     if (!service || !item || !contextPlaylist) return -1
+    if (swingConnected) return Number.isInteger(item.playlistPosition) ? item.playlistPosition : -1
     var source = sourceItems === undefined
       ? contextPlaylistItems() : Api.arrayValues(sourceItems)
     var occurrence = 0

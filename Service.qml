@@ -137,6 +137,10 @@ Item {
     swingHomeItems = []
     swingHomeLoaded = false
     swingHomeLoading = false
+    swingStatsSerial++
+    statsLoading = false
+    statsTracks = []
+    statsArtists = []
     discoverPlaylists = []
     discoverLoaded = false
     discoverRequestsPending = 0
@@ -183,6 +187,7 @@ Item {
   property var statsTracks: []
   property var statsArtists: []
   property bool statsLoading: false
+  property int swingStatsSerial: 0
   property var statsCache: ({})
   readonly property var listeningDays: playDays
   readonly property int listeningDayCount: {
@@ -1857,6 +1862,7 @@ Item {
 
   function playlistEditable(item) {
     if (!item || item.type !== "playlist") return false
+    if (swingConnected) return /^\d+$/.test(String(item.id || ""))
     return item.collaborative === true
       || playlistOwned(item)
   }
@@ -1994,6 +2000,24 @@ Item {
   }
 
   function loadStats() {
+    if (swingConnected) {
+      var serial = ++swingStatsSerial
+      var period = statsRange === "short_term" ? "month" : (statsRange === "medium_term" ? "year" : "alltime")
+      var pendingSwing = 2
+      statsLoading = true
+      statsTracks = []
+      statsArtists = []
+      function settle(kind, items, error) {
+        if (serial !== root.swingStatsSerial) return
+        if (error) root.fail(error)
+        else if (kind === "tracks") root.statsTracks = items
+        else root.statsArtists = items
+        if (--pendingSwing === 0) root.statsLoading = false
+      }
+      swingApiClient.topStats("tracks", period, function(items, error) { settle("tracks", items, error) })
+      swingApiClient.topStats("artists", period, function(items, error) { settle("artists", items, error) })
+      return
+    }
     var range = statsRange
     var held = statsCache[range]
     if (held) {
@@ -2899,6 +2923,20 @@ Item {
   }
 
   function removePlaylistItem(item, index, playlist) {
+    if (swingConnected) {
+      var swingTarget = playlist || swingSelectedPlaylist
+      if (!item || !item.swingTrackHash || !playlistEditable(swingTarget) || playlistActionBusy) return
+      var selectedId = String(swingTarget.id)
+      playlistActionBusy = true
+      swingApiClient.removePlaylistTrack(selectedId, item.swingTrackHash, index, function(error) {
+        root.playlistActionBusy = false
+        if (error) { root.fail(error); return }
+        root.succeed("Música removida da playlist")
+        if (root.swingSelectedPlaylist && String(root.swingSelectedPlaylist.id) === selectedId)
+          root.openPlaylist(root.swingSelectedPlaylist)
+      })
+      return
+    }
     var target = playlist || selectedPlaylist
     if (!item || !item.uri || !playlistEditable(target) || playlistActionBusy) return
     playlistActionBusy = true

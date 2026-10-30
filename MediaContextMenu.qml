@@ -299,6 +299,7 @@ Popup {
     ContextMenuButton {
       contextAction: "ctx-move-up"
       visible: popup.panel.contextPlaylist && popup.panel.service
+        && !popup.panel.swingConnected
         && popup.panel.service.playlistEditable(popup.panel.contextPlaylist)
         && popup.panel.contextItem && popup.panel.contextItem.kind === "item"
       text: "Move up"
@@ -310,6 +311,7 @@ Popup {
     ContextMenuButton {
       contextAction: "ctx-move-down"
       visible: popup.panel.contextPlaylist && popup.panel.service
+        && !popup.panel.swingConnected
         && popup.panel.service.playlistEditable(popup.panel.contextPlaylist)
         && popup.panel.contextItem && popup.panel.contextItem.kind === "item"
       text: "Move down"

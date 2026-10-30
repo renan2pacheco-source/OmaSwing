@@ -116,7 +116,7 @@ ShellRoot {
       if (requests.length !== 13) throw new Error("Opening Swing home did not load history")
       requests[12].finishData([])
       if (!service.swingHomeLoaded) throw new Error("Swing home history was not loaded")
-      service.openPlaylist({id: 99, name: "Large playlist"})
+      service.openPlaylist({id: 99, type: "playlist", name: "Large playlist"})
       var batch = []
       for (var i = 0; i < 50; i++) batch.push({trackhash: String(i), filepath: "/track" + i})
       requests[13].finishData({tracks: batch})
@@ -124,6 +124,15 @@ ShellRoot {
       requests[14].finishData({tracks: [{trackhash: "last", filepath: "/last"}]})
       if (service.swingPlaylistItems.length !== 51 || service.swingPlaylistItemsMore)
         throw new Error("Large playlist did not load completely")
+      var removed = service.swingPlaylistItems[50]
+      if (removed.playlistPosition !== 50) throw new Error("Playlist position was lost")
+      service.removePlaylistItem(removed, removed.playlistPosition, service.swingSelectedPlaylist)
+      if (requests.length !== 16 || !service.playlistActionBusy)
+        throw new Error("Swing playlist removal did not start")
+      requests[15].finishData({msg: "Done"})
+      if (requests.length !== 17 || service.playlistActionBusy)
+        throw new Error("Swing playlist did not reload after removal")
+      requests[16].finishData({tracks: []})
       checkSpotify.start()
     }
   }

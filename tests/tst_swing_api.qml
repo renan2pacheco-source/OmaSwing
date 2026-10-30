@@ -23,6 +23,36 @@ TestCase {
     return request
   }
 
+  function test_statsUsesSwingCharts() {
+    var api = createTemporaryObject(apiComponent, testCase)
+    api.serverUrl = "http://hp:1970"
+    api.accessToken = "token"
+    api.xhrFactory = makeRequest
+    var result = null
+    api.topStats("tracks", "month", function(items, error) { result = items })
+    compare(request.url, "http://hp:1970/logger/top-tracks?duration=month&limit=20")
+    request.finish(200, {tracks: [{trackhash: "abc", title: "Song"}]})
+    compare(result[0].id, "abc")
+    api.topStats("artists", "alltime", function(items, error) { result = items })
+    request.finish(200, {artists: [{artisthash: "artist", name: "Artist"}]})
+    compare(result[0].id, "artist")
+  }
+
+  function test_removePlaylistTrackUsesExactPosition() {
+    var api = createTemporaryObject(apiComponent, testCase)
+    api.serverUrl = "http://hp:1970"
+    api.accessToken = "token"
+    api.xhrFactory = makeRequest
+    var result = null
+    api.removePlaylistTrack("42", "abc", 7, function(error) { result = error })
+    compare(request.url, "http://hp:1970/playlists/42/remove-tracks")
+    compare(request.method, "POST")
+    compare(JSON.parse(request.body).tracks[0].index, 7)
+    compare(JSON.parse(request.body).tracks[0].trackhash, "abc")
+    request.finish(200, {})
+    compare(result, "")
+  }
+
   function test_discoverLoadsSwingArtists() {
     var api = createTemporaryObject(apiComponent, testCase)
     api.serverUrl = "http://hp:1970"

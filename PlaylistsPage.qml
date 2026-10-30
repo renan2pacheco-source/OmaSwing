@@ -174,7 +174,7 @@ Item {
       onPlaylistRequested: function(item) { page.panel.openPlaylistPicker(item) }
       onSaveToggled: function(item) { if (page.panel.service) page.panel.service.toggleSaved(item) }
       onContextRequested: function(item, x, y, index, items, uri, playbackUri) {
-        if (!page.panel.swingConnected) page.panel.openMediaContext(item, x, y, items, uri, index, playbackUri)
+        page.panel.openMediaContext(item, x, y, items, uri, index, playbackUri)
       }
       onReorderRequested: function(sourceIndex, destinationIndex) {
         if (page.panel.service && page.panel.service.selectedPlaylist)

@@ -22,7 +22,7 @@ Item {
     service.loadStats()
     // Top up the play record on the way in, so the counts above are what you
     // have actually listened to rather than what the last poll happened to see.
-    service.refreshPlayHistory(false)
+    if (!service.swingConnected) service.refreshPlayHistory(false)
   }
 
   Column {
@@ -32,6 +32,7 @@ Item {
     Row {
       width: parent.width
       spacing: Style.space(24)
+      visible: !page.service || !page.service.swingConnected
 
       Repeater {
         model: [
@@ -65,6 +66,7 @@ Item {
     Column {
       width: parent.width
       spacing: Style.space(3)
+      visible: !page.service || !page.service.swingConnected
 
       Text {
         text: "LISTENING"
@@ -99,8 +101,8 @@ Item {
 
       Repeater {
         model: [
-          { range: "short_term", label: "Last 4 weeks" },
-          { range: "medium_term", label: "Last 6 months" },
+          { range: "short_term", label: page.service && page.service.swingConnected ? "Este mês" : "Last 4 weeks" },
+          { range: "medium_term", label: page.service && page.service.swingConnected ? "Este ano" : "Last 6 months" },
           { range: "long_term", label: "All time" }
         ]
 
