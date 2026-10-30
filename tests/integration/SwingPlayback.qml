@@ -11,7 +11,11 @@ ShellRoot {
       service.swingAuth.serverUrl = Quickshell.env("SWING_TEST_URL")
       service.swingAuth.accessToken = "fixture-token"
       service.loadLibrary("tracks", false)
-      service.playItem({type: "track", swingTrackHash: "test", swingFilepath: "/music/test.wav", name: "Test"}, [], "")
+      var songs = [
+        {type: "track", swingTrackHash: "test", swingFilepath: "/music/test.wav", name: "Test"},
+        {type: "track", swingTrackHash: "test2", swingFilepath: "/music/test.wav", name: "Next"}
+      ]
+      service.playItem(songs[0], songs, "")
     }
   }
   Timer {
@@ -34,22 +38,21 @@ ShellRoot {
       service.cycleRepeat()
       service.cycleRepeat()
       if (service.repeatMode !== "off") { console.log("SWING_REPEAT_FAIL"); Qt.quit(); return }
-      service.addToQueue({type: "track", swingTrackHash: "test2", swingFilepath: "/music/test.wav", name: "Next"})
       if (service.queue.length !== 1 || service.queue[0].name !== "Next") {
         console.log("SWING_QUEUE_FAIL")
         Qt.quit()
         return
       }
-      service.next()
-      if (service.title !== "Next" || service.queue.length !== 0)
-        throw new Error("Swing queue did not advance")
+      service.seekSeconds(9.5)
       waitNext.start()
     }
   }
   Timer {
     id: waitNext
-    interval: 600
+    interval: 3000
     onTriggered: {
+      if (service.title !== "Next" || service.queue.length !== 0)
+        throw new Error("Swing queue did not advance at end of track")
       service.togglePlayback()
       verifyPause.start()
     }
