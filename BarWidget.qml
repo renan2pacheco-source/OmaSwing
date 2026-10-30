@@ -554,7 +554,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.iconOnly ? "󰝚" : ""
+    text: ""
     hasVisualContent: true
     slotSize: Style.bar.iconSlot
     opticalSize: Style.bar.iconCanvas
@@ -581,6 +581,14 @@ BarWidget {
     fixedHeight: root.vertical && root.iconOnly ? Style.bar.iconSlot : -1
     clip: true
 
+    SwingLogo {
+      anchors.centerIn: parent
+      width: Style.bar.iconCanvas
+      height: width
+      visible: root.iconOnly
+      color: button.foreground
+    }
+
     Row {
       id: barContent
       anchors.centerIn: parent
@@ -588,15 +596,12 @@ BarWidget {
       visible: !root.iconOnly
       enabled: false
 
-      OpticalGlyph {
+      SwingLogo {
         id: barGlyph
         anchors.verticalCenter: parent.verticalCenter
         width: Style.space(16)
         height: Style.space(16)
-        text: "󰝚"
         color: button.foreground
-        fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
-        fontSize: Style.font.body
       }
 
       Item {

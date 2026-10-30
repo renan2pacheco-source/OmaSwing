@@ -10,6 +10,10 @@ TestCase {
   Component { id: authComponent; Plugin.SwingAuth {} }
 
   function init() { requests = [] }
+  function test_defaultServerIsHp() {
+    var auth = createTemporaryObject(authComponent, testCase)
+    compare(auth.serverUrl, "http://hp:1970")
+  }
   function request() {
     var xhr = {
       readyState: 0, status: 0, responseText: "",

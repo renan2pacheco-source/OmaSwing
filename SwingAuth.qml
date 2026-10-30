@@ -7,7 +7,7 @@ Item {
   width: 0
   height: 0
 
-  property string serverUrl: "http://127.0.0.1:1970"
+  property string serverUrl: "http://hp:1970"
   property string accessToken: ""
   property bool loginBusy: false
   property string error: ""

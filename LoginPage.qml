@@ -9,7 +9,6 @@ Item {
   id: page
 
   property var panel: null
-  property string swingServerUrl: swingAuth ? swingAuth.serverUrl : ""
   property string swingUsername: ""
   property string swingPassword: ""
   readonly property var swingAuth: panel && panel.service ? panel.service.swingAuth : null
@@ -65,13 +64,6 @@ Item {
           TextField {
             width: parent.width
             foreground: page.panel.foreground
-            placeholderText: "http://servidor:1970"
-            text: page.swingServerUrl
-            onTextEdited: page.swingServerUrl = text
-          }
-          TextField {
-            width: parent.width
-            foreground: page.panel.foreground
             placeholderText: "Usuário"
             text: page.swingUsername
             onTextEdited: page.swingUsername = text
@@ -91,7 +83,6 @@ Item {
             foreground: page.panel.foreground
             enabled: page.swingAuth && !page.swingAuth.loginBusy && !page.swingAuth.accessToken
             onClicked: {
-              page.swingAuth.serverUrl = page.swingServerUrl
               page.swingAuth.login(page.swingUsername, page.swingPassword)
               page.swingPassword = ""
             }
@@ -123,9 +114,16 @@ Item {
         width: parent.width
         spacing: Style.space(5)
 
+        SwingLogo {
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: Style.font.displayLarge
+          height: width
+          color: page.panel.accent
+        }
         Text {
           anchors.horizontalCenter: parent.horizontalCenter
-          text: page.panel.isSwingPlugin ? "󰝚" : "󰝚"
+          visible: !page.panel.isSwingPlugin
+          text: "󰝚"
           color: page.panel.accent
           font.family: page.panel.fontFamily
           font.pixelSize: Style.font.displayLarge
