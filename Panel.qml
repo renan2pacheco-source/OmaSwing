@@ -2034,10 +2034,9 @@ Item {
     universalSearchActive = false
     rememberCurrentContentTab()
     currentTab = tab
-    if (swingConnected && tab === "home") {
-      homeType = "recent"
-      if (service) service.openView("home", false)
-    }
+    if (swingConnected && tab === "home") homeType = "recent"
+    if (swingConnected && (tab === "home" || tab === "discover") && service)
+      service.openView(tab, false)
     if (swingConnected && tab === "library") libraryType = "tracks"
     if (tab !== "detail") navigationStack = []
     openedForLogin = false

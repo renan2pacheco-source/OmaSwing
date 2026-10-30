@@ -137,6 +137,10 @@ Item {
     swingHomeItems = []
     swingHomeLoaded = false
     swingHomeLoading = false
+    discoverPlaylists = []
+    discoverLoaded = false
+    discoverRequestsPending = 0
+    discoverMessage = ""
     swingDetailItem = null
     swingDetailItems = []
     swingDetailLoading = false
@@ -1680,6 +1684,15 @@ Item {
           root.swingHomeLoaded = true
         })
       }
+      if (activeView === "discover" && (force || !discoverLoaded) && !discoverLoading) {
+        discoverRequestsPending = 1
+        swingApiClient.discover(function(items, error) {
+          root.discoverRequestsPending = 0
+          root.discoverLoaded = !error
+          root.discoverPlaylists = items
+          root.discoverMessage = error || (items.length ? "" : "Ainda não há artistas recomendados.")
+        })
+      }
       return
     }
     if (!authManager.loggedIn && !authManager.tokenIsFresh()) return
@@ -2134,7 +2147,7 @@ Item {
   // sitting on the bar and local MPRIS controls are sufficient.
   function activate(view) {
     activeView = normalizedView(view)
-    if (swingConnected) { loadSwingPlaylists(); return }
+    if (swingConnected) { loadSwingPlaylists(); openView(activeView, false); return }
     authManager.withAccessToken(function(token, error) {
       if (token) {
         root.loadPlaybackState()

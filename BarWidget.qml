@@ -14,6 +14,7 @@ BarWidget {
 
   readonly property var spotify: bar && bar.shell
     ? bar.shell.serviceFor("io.github.jeremylanger.omaswing") : null
+  readonly property bool connected: spotify && (spotify.accountConnected || spotify.swingConnected)
   readonly property color foreground: bar ? bar.foreground : Color.foreground
   readonly property color muted: Color.muted
   readonly property string surfaceKey: "spotify-popup-" + String(root)
@@ -89,7 +90,7 @@ BarWidget {
     if (contextMenuVisible) return spotify && spotify.daemon.running ? ["stop", "open"] : ["open"]
     if (lyricsInstallPromptVisible) return ["prompt-cancel", "prompt-confirm"]
     if (miniShortcutHelpVisible) return ["help-close"]
-    if (spotify && !spotify.accountConnected) {
+    if (spotify && !root.connected) {
       var setupActions = ["setup"]
       if (spotify.loginBusy) setupActions.push("setup-cancel")
       setupActions.push("open")
@@ -566,7 +567,7 @@ BarWidget {
     activeColor: foreground
     tooltipText: root.spotify && root.spotify.hasMedia
       ? root.spotify.title + (root.spotify.artist ? " — " + root.spotify.artist : "")
-      : (root.spotify && !root.spotify.accountConnected
+      : (root.spotify && !root.connected
         ? "Set up OmaSwing" : "OmaSwing")
     // Size from the painted glyph and label plus the real inner chrome.
     readonly property real fittedWidth: Math.ceil(barGlyph.width
@@ -804,7 +805,7 @@ BarWidget {
         width: parent.width
         spacing: Style.space(8)
         visible: !root.lyricsInstallPromptVisible
-          && root.spotify && !root.spotify.accountConnected
+          && root.spotify && !root.connected
 
         Text {
           width: parent.width
@@ -818,7 +819,7 @@ BarWidget {
 
         Text {
           width: parent.width
-          text: "Connect your Spotify account from here. Playback on this computer can finish in the background."
+          text: "Connect your Swing Music account from the full player."
           color: root.muted
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
@@ -850,7 +851,7 @@ BarWidget {
             foreground: root.foreground
             hasCursor: root.miniCursorOn("setup")
             enabled: root.spotify && !root.spotify.loginBusy
-            onClicked: if (root.spotify) root.spotify.login()
+            onClicked: root.openFullPanel()
             onHovered: function(on) { if (on) root.setMiniCursor("setup") }
           }
 
@@ -875,7 +876,7 @@ BarWidget {
         readonly property bool artworkVisible: !root.spotify
           || root.spotify.artworkEnabled
         visible: !root.lyricsInstallPromptVisible
-          && (!root.spotify || root.spotify.accountConnected)
+          && (!root.spotify || root.connected)
 
         Item {
           id: miniArtworkSurface
@@ -1154,7 +1155,7 @@ BarWidget {
         width: parent.width
         spacing: Style.space(3)
         visible: !root.lyricsInstallPromptVisible
-          && (!root.spotify || root.spotify.accountConnected)
+          && (!root.spotify || root.connected)
           && root.spotify && root.spotify.lengthSeconds > 0
 
         CursorSurface {
@@ -1220,7 +1221,7 @@ BarWidget {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Style.space(5)
         visible: !root.lyricsInstallPromptVisible
-          && (!root.spotify || root.spotify.accountConnected)
+          && (!root.spotify || root.connected)
 
         TransportButton {
           glyphText: "󰒟"
@@ -1301,7 +1302,7 @@ BarWidget {
         width: parent.width
         height: miniVolumeRow.implicitHeight + Style.space(2)
         visible: !root.lyricsInstallPromptVisible
-          && (!root.spotify || root.spotify.accountConnected)
+          && (!root.spotify || root.connected)
           && root.spotify && root.spotify.hasPlayer
         hasCursor: root.miniCursorOn("volume")
         foreground: root.foreground
@@ -1366,7 +1367,8 @@ BarWidget {
           text: !root.spotify ? "Spotify is unavailable"
             : (root.spotify.lastError !== "" ? root.spotify.lastError
             : (root.spotify.statusMessage !== "" ? root.spotify.statusMessage
-            : (!root.spotify.accountConnected ? "Connect Spotify to start"
+            : (!root.connected ? "Connect Swing Music to start"
+            : (root.spotify.swingConnected ? "Swing Music conectado"
             : (!root.spotify.fullyConnected
               ? (root.spotify.loginBusy ? root.spotify.loginProgress
                 : "Account connected · finish playback in Settings")
@@ -1374,7 +1376,7 @@ BarWidget {
               ? (root.spotify.playing ? "Playing on " : "Connected to ")
                 + root.spotify.playbackDeviceName
               : (root.spotify.daemon.running ? "Playing on this computer"
-                : "Ready when you press play"))))))
+                : "Ready when you press play")))))))
           color: root.muted
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption

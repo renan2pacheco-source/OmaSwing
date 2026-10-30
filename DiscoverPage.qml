@@ -22,14 +22,14 @@ Item {
     showFilter: false
     showQueue: false
     showPlaylist: false
-    showSave: true
+    showSave: !page.panel.swingConnected
     browseContexts: true
     loading: page.panel.service && page.panel.service.discoverLoading
     hasMore: false
     restoredContentY: page.panel.scrollFor("discover")
     stateKey: "discover"
     emptyMessage: page.panel.service && page.panel.service.discoverLoading
-      ? "Finding playlists picked for you…"
+      ? (page.panel.swingConnected ? "Carregando artistas recomendados…" : "Finding playlists picked for you…")
       : (page.panel.discoverFilter.trim() ? "No matches in Discover."
         : (page.panel.service && page.panel.service.discoverMessage
         ? page.panel.service.discoverMessage : "No discovery playlists are available yet."))

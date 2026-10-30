@@ -142,6 +142,45 @@ Item {
     } catch (e) { finish("Não foi possível registrar a reprodução.") }
   }
 
+  function discover(callback) {
+    if (!accessToken) { callback([], "Entre no Swing Music primeiro."); return }
+    var request = xhrFactory()
+    var generation = sessionGeneration
+    var finished = false
+    function finish(items, error) {
+      if (finished) return
+      finished = true
+      if (generation === root.sessionGeneration) callback(items, error)
+    }
+    request.onreadystatechange = function() {
+      if (request.readyState !== XMLHttpRequest.DONE) return
+      if (request.status !== 200) { finish([], "Não foi possível carregar as recomendações."); return }
+      var groups
+      try { groups = JSON.parse(request.responseText) } catch (e) { groups = null }
+      if (!Array.isArray(groups)) { finish([], "Resposta inválida do servidor."); return }
+      var items = []
+      var seen = {}
+      for (var i = 0; i < groups.length; i++) {
+        if (!groups[i]) continue
+        var group = groups[i].top_streamed_weekly_artists || groups[i].top_streamed_monthly_artists
+        var rows = group && Array.isArray(group.items) ? group.items : []
+        for (var j = 0; j < rows.length; j++) {
+          var artist = rows[j] && rows[j].type === "artist" ? root.normalizeArtist(rows[j].item) : null
+          if (artist && !seen[artist.id]) { seen[artist.id] = true; items.push(artist) }
+        }
+      }
+      finish(items, "")
+    }
+    request.onerror = function() { finish([], "Não foi possível alcançar o servidor.") }
+    request.ontimeout = function() { finish([], "A solicitação demorou demais.") }
+    try {
+      request.open("GET", serverUrl.trim().replace(/\/+$/, "") + "/nothome/?limit=30")
+      request.timeout = 15000
+      request.setRequestHeader("Authorization", "Bearer " + accessToken)
+      request.send()
+    } catch (e) { finish([], "Não foi possível carregar as recomendações.") }
+  }
+
   function home(callback) {
     if (!accessToken) { callback([], "Entre no Swing Music primeiro."); return }
     var request = xhrFactory()

@@ -107,6 +107,11 @@ ShellRoot {
         throw new Error("Swing playback did not reject the invalid track safely")
       service.lastError = ""
       service.loadPlaybackState(null, true)
+      service.swingHomeLoaded = false
+      service.activate("home")
+      if (requests.length !== 13) throw new Error("Opening Swing home did not load history")
+      requests[12].finishData([])
+      if (!service.swingHomeLoaded) throw new Error("Swing home history was not loaded")
       checkSpotify.start()
     }
   }

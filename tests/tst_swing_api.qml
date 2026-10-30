@@ -23,6 +23,22 @@ TestCase {
     return request
   }
 
+  function test_discoverLoadsSwingArtists() {
+    var api = createTemporaryObject(apiComponent, testCase)
+    api.serverUrl = "http://hp:1970"
+    api.accessToken = "token"
+    api.xhrFactory = makeRequest
+    var result = null
+    api.discover(function(items, error) { result = items })
+    request.finish(200, [{top_streamed_weekly_artists: {items: [
+      {type: "artist", item: {artisthash: "artist", name: "Artist", image: "a.webp"}}
+    ]}}, {top_streamed_monthly_artists: {items: [
+      {type: "artist", item: {artisthash: "artist", name: "Artist"}}
+    ]}}])
+    compare(result.length, 1)
+    compare(result[0].id, "artist")
+  }
+
   function test_playlistsUseServerArtwork() {
     var api = createTemporaryObject(apiComponent, testCase)
     api.serverUrl = "http://hp:1970"
