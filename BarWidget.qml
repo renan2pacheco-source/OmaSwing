@@ -225,9 +225,7 @@ BarWidget {
     var target = shortcutPlayer()
     if (target === "Full player") return toggleFullPlayerShortcut()
     if (target === "Mini player") return toggleMiniPlayerShortcut()
-    if (!bar || typeof bar.run !== "function") return "unavailable"
-    bar.run("omarchy launch spotify")
-    return "launched"
+    return toggleFullPlayerShortcut()
   }
 
   function openFullPanel(payload) {

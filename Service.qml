@@ -1917,7 +1917,11 @@ Item {
 
   function rebuildSidebarItems() {
     sidebarRebuildTimer.stop()
-    if (swingConnected) { sidebarItems = swingPlaylists.slice(); return }
+    if (swingConnected) {
+      sidebarItems = Api.sortedLibraryItems(Api.filterLibraryType(swingPlaylists, libraryFilter),
+        librarySort, libraryPlayTimes, pinnedUris)
+      return
+    }
     if (sidebarRawItems.length === 0 && sidebarItems.length === 0) return
     sidebarItems = Api.sortedLibraryItems(
       Api.filterLibraryType(sidebarRawItems, libraryFilter), librarySort,
@@ -1925,7 +1929,7 @@ Item {
   }
 
   function sidebarPlaylists() {
-    return swingConnected ? swingPlaylists : sidebarItems
+    return sidebarItems
   }
 
   function loadSwingPlaylists() {
@@ -1935,7 +1939,7 @@ Item {
       root.swingPlaylistsLoading = false
       if (error) { root.fail(error); return }
       root.swingPlaylists = items
-      root.sidebarItems = items
+      root.rebuildSidebarItems()
       root.swingPlaylistsLoaded = true
     })
   }
@@ -2669,6 +2673,7 @@ Item {
       root.swingPlaylistItems = previous.concat(items)
       root.swingPlaylistItemsMore = more
       root.swingPlaylistItemsOffset = nextOffset
+      if (more) root.loadSwingPlaylistItems(true)
     })
   }
 
@@ -2696,7 +2701,7 @@ Item {
         root.playlistActionBusy = false
         if (error) { root.fail(error); return }
         root.swingPlaylists = [item].concat(root.swingPlaylists)
-        root.sidebarItems = root.swingPlaylists.slice()
+        root.rebuildSidebarItems()
         root.succeed("Playlist criada")
         if (typeof callback === "function") callback(item)
       })

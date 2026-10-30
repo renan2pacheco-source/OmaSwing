@@ -71,6 +71,10 @@ ShellRoot {
       requests[5].finishData({data: [{id: 7, name: "Swing Playlist"}]})
       if (service.swingPlaylists.length !== 1 || service.sidebarItems[0].name !== "Swing Playlist")
         throw new Error("Swing playlists missing from sidebar")
+      service.setLibraryFilter("album")
+      if (service.sidebarPlaylists().length !== 0) throw new Error("Swing sidebar filter ignored")
+      service.setLibraryFilter("all")
+      if (service.sidebarPlaylists().length !== 1) throw new Error("Swing sidebar filter did not reset")
       service.openPlaylist(service.swingPlaylists[0])
       requests[6].finishData({tracks: [{trackhash: "track", title: "Song", filepath: "/music/song"}]})
       if (service.swingPlaylistItems.length !== 1 || service.swingPlaylistItems[0].name !== "Song")
@@ -112,6 +116,14 @@ ShellRoot {
       if (requests.length !== 13) throw new Error("Opening Swing home did not load history")
       requests[12].finishData([])
       if (!service.swingHomeLoaded) throw new Error("Swing home history was not loaded")
+      service.openPlaylist({id: 99, name: "Large playlist"})
+      var batch = []
+      for (var i = 0; i < 50; i++) batch.push({trackhash: String(i), filepath: "/track" + i})
+      requests[13].finishData({tracks: batch})
+      if (requests.length !== 15) throw new Error("Playlist pagination did not continue automatically")
+      requests[14].finishData({tracks: [{trackhash: "last", filepath: "/last"}]})
+      if (service.swingPlaylistItems.length !== 51 || service.swingPlaylistItemsMore)
+        throw new Error("Large playlist did not load completely")
       checkSpotify.start()
     }
   }
