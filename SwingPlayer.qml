@@ -12,6 +12,7 @@ Item {
   property var items: []
   property int index: -1
   property bool playing: false
+  property bool ended: false
   property real position: 0
   property real duration: 0
   property real volume: 1
@@ -30,8 +31,10 @@ Item {
   onAccessTokenChanged: { listenedSeconds = 0; stop() }
   onServerUrlChanged: { listenedSeconds = 0; stop() }
 
-  function send(command) {
-    if (playerProcess.running) playerProcess.write(JSON.stringify({command: command}) + "\n")
+  function send(command, requestId) {
+    var message = {command: command}
+    if (requestId !== undefined) message.request_id = requestId
+    if (playerProcess.running) playerProcess.write(JSON.stringify(message) + "\n")
   }
 
   function play(item, sourceItems) {
@@ -53,6 +56,7 @@ Item {
     if (!url || !accessToken) { error = "Música indisponível para reprodução."; return }
     finishListening()
     currentItem = item
+    ended = false
     position = 0
     duration = Math.max(0, Number(item.durationMs) || 0) / 1000
     error = ""
@@ -69,7 +73,10 @@ Item {
     send(["set_property", "pause", false])
   }
 
-  function toggle() { send(["cycle", "pause"]) }
+  function toggle() {
+    if (ended && currentItem) startItem(currentItem)
+    else send(["cycle", "pause"])
+  }
   function seek(value) { send(["seek", Math.max(0, Number(value) || 0), "absolute"]) }
   function setVolume(value) {
     volume = Math.max(0, Math.min(1, Number(value) || 0))
@@ -120,6 +127,7 @@ Item {
     items = []
     index = -1
     playing = false
+    ended = false
     position = 0
     duration = 0
   }
@@ -158,7 +166,9 @@ Item {
     var event
     try { event = JSON.parse(line) } catch (e) { return }
     if (event.event === "player-error") { error = "Não foi possível iniciar o mpv."; return }
-    if (event.event === "property-change") {
+    if (event.event === "file-loaded") send(["get_property", "pause"], 901)
+    else if (event.request_id === 901 && event.error === "success") playing = event.data === false
+    else if (event.event === "property-change") {
       if (event.name === "pause") { playing = event.data === false; lastListeningPosition = -1 }
       else if (event.name === "time-pos") {
         position = Math.max(0, Number(event.data) || 0)
@@ -169,6 +179,7 @@ Item {
       if (event.reason === "eof") {
         finishListening()
         playing = false
+        ended = true
         if (repeatMode === "track" && currentItem) startItem(currentItem)
         else next()
       }

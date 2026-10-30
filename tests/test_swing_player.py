@@ -126,6 +126,54 @@ class SwingPlayerTest(unittest.TestCase):
             thread.join()
 
     @unittest.skipUnless(os.environ.get("WAYLAND_DISPLAY"), "Wayland display required")
+    def test_replay_after_end_of_track(self):
+        audio = io.BytesIO()
+        with wave.open(audio, "wb") as output:
+            output.setparams((1, 2, 8000, 8000, "NONE", "not compressed"))
+            output.writeframes(bytes(16000))
+        data = audio.getvalue()
+
+        requests = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                requests.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/wav")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory(dir="/tmp/opencode") as temporary:
+                root = Path(temporary)
+                project = HELPER.parent.parent
+                (root / "plugin").symlink_to(project)
+                (root / "shell.qml").write_text((project / "tests/integration/SwingReplay.qml").read_text())
+                wrapper = root / "mpv"
+                wrapper.write_text('#!/bin/sh\nexec /usr/bin/mpv --ao=null "$@"\n')
+                wrapper.chmod(0o755)
+                env = os.environ.copy()
+                env.update({"SWING_TEST_URL": f"http://127.0.0.1:{server.server_port}",
+                            "SWING_TEST_PLUGIN": str(project), "PATH": str(root) + ":" + env["PATH"],
+                            "QT_QPA_PLATFORM": "wayland", "QT_QPA_PLATFORMTHEME": "generic"})
+                result = subprocess.run(["qs", "--no-color", "-p", str(root)], env=env,
+                                        capture_output=True, text=True, timeout=8)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("SWING_REPLAY_PASS", result.stdout + result.stderr)
+                self.assertGreaterEqual(len(requests), 2, "Track was not fetched again after play")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
+    @unittest.skipUnless(os.environ.get("WAYLAND_DISPLAY"), "Wayland display required")
     def test_quickshell_play_pause_seek(self):
         audio = io.BytesIO()
         with wave.open(audio, "wb") as output:

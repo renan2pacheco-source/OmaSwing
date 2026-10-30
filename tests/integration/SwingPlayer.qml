@@ -16,6 +16,19 @@ ShellRoot {
       player.accessToken = "test"
       if (player.play({swingTrackHash: "abc"}, []))
         throw new Error("Playback started without a filepath")
+      var ended = {swingTrackHash: "ended", swingFilepath: "/music/ended", name: "Ended"}
+      player.currentItem = ended
+      player.items = [ended]
+      player.index = 0
+      player.position = 5
+      player.handleLine('{"event":"end-file","reason":"eof"}')
+      player.toggle()
+      if (player.position !== 0) throw new Error("Play did not restart the finished track")
+      player.handleLine('{"request_id":901,"error":"success","data":false}')
+      if (!player.playing) throw new Error("Loaded playback state did not update")
+      player.handleLine('{"request_id":901,"error":"success","data":true}')
+      if (player.playing) throw new Error("Paused playback state did not update")
+      player.stop()
       service.swingAuth.accessToken = "test"
       service.swingApi.xhrFactory = function() {
         var request = {
