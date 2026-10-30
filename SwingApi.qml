@@ -225,9 +225,14 @@ Item {
       var items = []
       for (var i = 0; i < body.data.length; i++) {
         var playlist = body.data[i]
-        if (playlist && playlist.id !== undefined && playlist.id !== null)
+        if (playlist && playlist.id !== undefined && playlist.id !== null) {
+          var imageUrl = root.artworkUrl(playlist.image, "thumbnail")
+          var images = Array.isArray(playlist.images) ? playlist.images : []
+          for (var j = 0; !imageUrl && j < images.length; j++)
+            imageUrl = root.artworkUrl(images[j] && images[j].image, "thumbnail")
           items.push({id: String(playlist.id), type: "playlist", kind: "context", uri: "",
-            name: String(playlist.name || "Playlist"), imageUrl: ""})
+            name: String(playlist.name || "Playlist"), imageUrl: imageUrl})
+        }
       }
       finish(items, "")
     }

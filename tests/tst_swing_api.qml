@@ -23,6 +23,23 @@ TestCase {
     return request
   }
 
+  function test_playlistsUseServerArtwork() {
+    var api = createTemporaryObject(apiComponent, testCase)
+    api.serverUrl = "http://hp:1970"
+    api.accessToken = "test-token"
+    api.xhrFactory = makeRequest
+    var result = null
+    api.playlists(function(items, error) { result = items })
+    request.finish(200, {data: [
+      {id: 1, image: "None", images: [{image: "abc.webp?pathhash=xyz"}]},
+      {id: 2, image: "cover.webp", images: []},
+      {id: 3, images: [{image: "../../secret"}]}
+    ]})
+    compare(result[0].imageUrl, "http://hp:1970/img/thumbnail/small/abc.webp?pathhash=xyz")
+    compare(result[1].imageUrl, "http://hp:1970/img/thumbnail/small/cover.webp")
+    compare(result[2].imageUrl, "")
+  }
+
   function test_scrobbleUsesAuthenticatedSwingEndpoint() {
     var api = createTemporaryObject(apiComponent, testCase)
     api.serverUrl = "http://127.0.0.1:1970/"
