@@ -155,6 +155,7 @@ Item {
       lastError = ""
       statusMessage = ""
       sidebarItems = []
+      if (uiVisible) Qt.callLater(function() { root.loadSwingPlaylists() })
     } else {
       swingPlayer.stop()
       queue = []
@@ -2133,7 +2134,7 @@ Item {
   // sitting on the bar and local MPRIS controls are sufficient.
   function activate(view) {
     activeView = normalizedView(view)
-    if (swingConnected) return
+    if (swingConnected) { loadSwingPlaylists(); return }
     authManager.withAccessToken(function(token, error) {
       if (token) {
         root.loadPlaybackState()
