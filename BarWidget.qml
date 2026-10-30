@@ -391,7 +391,9 @@ BarWidget {
     }
     else if (action === "volume") toggleMute()
     else if (action === "setup") {
-      if (spotify && !spotify.loginBusy) spotify.login()
+      if (Api.barSetupAction(root.moduleName === "io.github.jeremylanger.omaswing") === "open")
+        openFullPanel()
+      else if (spotify && !spotify.loginBusy) spotify.login()
     } else if (action === "setup-cancel") {
       if (spotify) spotify.cancelLogin()
     } else if (action === "open") openFullPanel()

@@ -511,6 +511,10 @@ function loginRequired(accountConnected, swingConnected) {
   return accountConnected !== true && swingConnected !== true
 }
 
+function barSetupAction(isSwingPlugin) {
+  return isSwingPlugin === true ? "open" : "login"
+}
+
 function remotePlaybackPollShouldRun(loggedIn, loading, uiVisible, useRemote,
     playing) {
   if (loggedIn !== true || loading === true) return false
