@@ -2812,13 +2812,10 @@ Item {
               height: visible ? Style.space(24) : 0
               spacing: Style.space(9)
 
-              OpticalGlyph {
+              SwingLogo {
                 width: root.compactWidth ? parent.width : Style.space(18)
                 height: parent.height
-                text: "󰝚"
                 color: root.accent
-                fontFamily: root.fontFamily
-                fontSize: Style.font.iconLarge
               }
 
               Column {
